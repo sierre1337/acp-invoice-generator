@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ACP Invoice Generator - professional invoicing made effortless.">
+  <meta name="theme-color" content="#090909">
+  <!-- ASSET LOCATION: Static ACP branding is stored in assets/branding/acp-logo.png. -->
+  <link rel="icon" type="image/png" href="assets/branding/acp-logo.png">
+  <link rel="apple-touch-icon" href="assets/branding/acp-logo.png">
+  <title>ACP Invoice Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- ICON SYSTEM: Lucide is the same clean outline icon library used by the ACP website. -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <!-- Apply saved theme before rendering to avoid a light/dark mode flash. CUSTOMIZE HERE: Change saved theme fallback. -->
+  <script>
+    try {
+      if (localStorage.getItem("acp_theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- APPLICATION HEADER AND BRANDING -->
+  <header class="topbar">
+    <button class="brand" id="homeBtn" type="button" aria-label="ACP Invoice Generator home">
+      <span class="brand-mark" aria-hidden="true"><img src="assets/branding/acp-logo.png" alt=""></span>
+      <span class="brand-copy">ACP Invoice <strong>Generator</strong></span>
+    </button>
+    <!-- LANGUAGE AND THEME CONTROLS -->
+    <div class="topbar-actions">
+      <label class="compact-control" aria-label="Interface language">
+        <span id="languageLabel">Language</span>
+        <select id="languageSelect">
+          <option value="en">English</option>
+          <option value="id">Indonesia</option>
+        </select>
+      </label>
+      <button class="icon-button" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme"><i data-lucide="moon" aria-hidden="true"></i></button>
+      <button class="profile-button" id="profileBtn" type="button" title="Company profile">
+        <span class="profile-avatar" aria-hidden="true"><i data-lucide="building-2"></i></span>
+        <span class="profile-copy"><strong>ACP</strong><small id="profileRole">Company profile</small></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- DASHBOARD STATISTICS AND INVOICE HISTORY -->
+    <section class="dashboard" id="dashboardView">
+      <div class="welcome-row">
+        <div>
+          <p class="eyebrow" id="welcomeEyebrow">INVOICE WORKSPACE</p>
+          <h1 id="welcomeTitle">Good to see you.</h1>
+          <p class="intro-copy" id="welcomeSubtitle">Invoicing, made effortless.</p>
+        </div>
+        <button class="button button-primary" id="createInvoiceBtn" type="button"><i data-lucide="plus" aria-hidden="true"></i><span id="createInvoiceLabel">Create new invoice</span></button>
+      </div>
+
+      <section class="stats-grid" aria-label="Invoice statistics">
+        <article class="stat-card"><span class="stat-icon"><i data-lucide="files" aria-hidden="true"></i></span><div><p id="totalInvoicesLabel">Total invoices</p><strong id="totalInvoices">0</strong></div></article>
+        <article class="stat-card"><span class="stat-icon"><i data-lucide="circle-dollar-sign" aria-hidden="true"></i></span><div><p id="totalRevenueLabel">Total revenue</p><div id="totalRevenue" class="currency-revenue">—</div></div></article>
+        <article class="stat-card"><span class="stat-icon paid"><i data-lucide="badge-check" aria-hidden="true"></i></span><div><p id="paidInvoicesLabel">Paid invoices</p><strong id="paidInvoices">0</strong></div></article>
+        <article class="stat-card"><span class="stat-icon unpaid"><i data-lucide="clock-3" aria-hidden="true"></i></span><div><p id="unpaidInvoicesLabel">Unpaid invoices</p><strong id="unpaidInvoices">0</strong></div></article>
+      </section>
+
+      <section class="invoice-manager panel">
+        <div class="manager-heading">
+          <div><p class="eyebrow" id="historyEyebrow">INVOICE HISTORY</p><h2 id="historyTitle">Saved invoices</h2></div>
+          <div class="manager-tools">
+            <label class="search-control"><i data-lucide="search" aria-hidden="true"></i><input id="invoiceSearch" type="search" placeholder="Search invoices"></label>
+            <select id="statusFilter" aria-label="Filter status"><option value="all">All statuses</option><option value="Draft">Draft</option><option value="Sent">Sent</option><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option><option value="Overdue">Overdue</option></select>
+            <select id="sortInvoices" aria-label="Sort invoices"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="number">Invoice number</option></select>
+          </div>
+        </div>
+        <div id="invoiceList" class="invoice-list"></div>
+      </section>
+    </section>
+
+    <!-- INVOICE EDITOR AND LIVE INVOICE PREVIEW -->
+    <section class="workspace-view" id="workspaceView" hidden>
+      <div class="workspace-heading">
+        <div>
+          <button class="back-button" id="backBtn" type="button"><i data-lucide="arrow-left" aria-hidden="true"></i><span id="backLabel">Back to dashboard</span></button>
+          <p class="eyebrow" id="editorEyebrow">INVOICE EDITOR</p>
+          <h1 id="editorTitle">Create invoice</h1>
+        </div>
+        <div class="workspace-actions">
+          <span class="save-state" id="saveState" aria-live="polite">Saved locally</span>
+          <button class="button button-outline" id="resetBtn" type="button"><i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Reset</span></button>
+          <button class="button button-outline" id="duplicateBtn" type="button"><i data-lucide="copy" aria-hidden="true"></i><span>Duplicate</span></button>
+          <button class="button button-primary" id="saveInvoiceBtn" type="button"><i data-lucide="save" aria-hidden="true"></i><span>Save invoice</span></button>
+          <button class="button button-primary" id="printBtn" type="button"><i data-lucide="printer" aria-hidden="true"></i><span>Print / Save PDF</span></button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <section class="editor panel" aria-label="Invoice editor">
+          <div class="panel-heading">
+            <div><p class="eyebrow" id="detailsEyebrow">DOCUMENT DETAILS</p><h2 id="detailsTitle">Invoice editor</h2></div>
+            <span class="autosave-badge" id="autoSaveBadge" role="status">Auto-save on</span>
+          </div>
+
+          <form id="invoiceForm">
+            <div class="form-section">
+              <h3><span class="section-number">01</span><span id="issuerTitle">Your business</span></h3>
+              <div class="field-grid">
+                <label class="field field-full" id="companyNameLabel">Company name<input id="businessName" type="text" maxlength="120"></label>
+                <label class="field" id="businessEmailLabel">Email address<input id="businessEmail" type="email" maxlength="254"></label>
+                <label class="field" id="businessPhoneLabel">Phone number<input id="businessPhone" type="tel" maxlength="60"></label>
+                <label class="field" id="businessWebsiteLabel">Website<input id="businessWebsite" type="url" maxlength="2048" placeholder="https://example.com"></label>
+                <label class="field" id="businessTaxLabel">Tax ID (optional)<input id="businessTax" type="text" maxlength="100" placeholder="Tax identification number"></label>
+                <label class="field field-full" id="businessAddressLabel">Business address<textarea id="businessAddress" rows="2" maxlength="1000"></textarea></label>
+                <!-- LOGO UPLOAD CONTROL: upload is handled locally and stored as a data URL in the active invoice draft. -->
+                <div class="field field-full"><span id="logoLabel">Company logo</span><div class="logo-controls"><label class="button button-outline logo-upload" for="logoInput" id="uploadLogoLabel"><i data-lucide="upload" aria-hidden="true"></i><span>Upload logo</span></label><input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="text-button danger" id="removeLogoBtn" type="button"><i data-lucide="trash-2" aria-hidden="true"></i><span>Remove</span></button></div><div id="logoPreview" class="logo-preview"></div></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3><span class="section-number">02</span><span id="clientTitle">Client information</span></h3>
+              <div class="field-grid">
+                <label class="field field-full" id="clientNameLabel">Client / company name<input id="clientName" type="text" maxlength="120"></label>
+                <label class="field" id="clientEmailLabel">Email address<input id="clientEmail" type="email" maxlength="254"></label>
+                <label class="field" id="clientPhoneLabel">Phone number<input id="clientPhone" type="tel" maxlength="60"></label>
+                <label class="field field-full" id="clientAddressLabel">Billing address<textarea id="clientAddress" rows="2" maxlength="1000"></textarea></label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3><span class="section-number">03</span><span id="invoiceSettingsTitle">Invoice settings</span></h3>
+              <div class="field-grid">
+                <div class="field" id="invoiceNumberLabel"><span>Invoice number</span><div class="copy-field"><input id="invoiceNumber" type="text" maxlength="80" value="INV-2026-001"><button id="copyNumberBtn" type="button" title="Copy invoice number" aria-label="Copy invoice number"><i data-lucide="copy" aria-hidden="true"></i></button></div></div>
+                <label class="field" id="statusLabel">Invoice status<select id="invoiceStatus"><option value="Draft">Draft</option><option value="Sent">Sent</option><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option><option value="Overdue">Overdue</option></select></label>
+                <label class="field" id="currencyLabel">Currency<select id="currency"><option value="IDR">IDR — Indonesian Rupiah</option><option value="USD">USD — US Dollar</option><option value="SGD">SGD — Singapore Dollar</option><option value="EUR">EUR — Euro</option><option value="MYR">MYR — Malaysian Ringgit</option><option value="GBP">GBP — British Pound</option></select></label>
+                <label class="field" id="documentLanguageLabel">Document language<select id="documentLanguage"><option value="en">English</option><option value="id">Indonesia</option></select></label>
+                <label class="field" id="issueDateLabel">Issue date<input id="issueDate" type="date"></label>
+                <label class="field" id="dueDateLabel">Due date<input id="dueDate" type="date"></label>
+                <label class="field field-full" id="purchaseOrderLabel">Purchase order number (optional)<input id="purchaseOrder" type="text" maxlength="100" placeholder="PO-0001"></label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3><span class="section-number">04</span><span id="itemsTitle">Items / services</span></h3>
+              <div id="itemsEditor" class="items-editor"></div>
+              <button class="text-button add-item-button" id="addItemBtn" type="button"><i data-lucide="plus" aria-hidden="true"></i><span id="addItemLabel">Add item</span></button>
+            </div>
+
+            <div class="form-section">
+              <h3><span class="section-number">05</span><span id="adjustmentsTitle">Adjustments & totals</span></h3>
+              <div class="field-grid">
+                <label class="field" id="discountLabel">Overall discount<div class="split-control"><input id="discount" type="number" min="0" step="0.01" value="0"><select id="discountType" aria-label="Discount type"><option value="percent">%</option><option value="fixed">Fixed</option></select></div></label>
+                <label class="field" id="taxLabel">Tax / VAT (%)<input id="tax" type="number" min="0" max="100" step="0.01" value="0"></label>
+                <label class="field" id="shippingLabel">Shipping / other charges<input id="shipping" type="number" min="0" step="0.01" value="0"></label>
+                <label class="field" id="templateLabel">Invoice template<select id="templateSelect"><option value="classic">Classic Professional</option><option value="minimal">Modern Minimal</option><option value="corporate">Corporate Monochrome</option><option value="elegant">Elegant Premium</option></select></label>
+                <label class="field field-full" id="notesLabel">Notes / payment instructions<textarea id="notes" rows="3" maxlength="2000"></textarea></label>
+                <label class="field field-full" id="paymentDetailsLabel">Bank account / payment details<textarea id="paymentDetails" rows="2" maxlength="1000" placeholder="Bank name, account number, payment method"></textarea></label>
+                <label class="field field-full" id="termsLabel">Terms & conditions<textarea id="terms" rows="2" maxlength="1000" placeholder="Payment terms and conditions"></textarea></label>
+                <label class="field field-full" id="footerLabel">Invoice footer<textarea id="footerText" rows="2" maxlength="500" placeholder="Custom footer text"></textarea></label>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="preview-column" aria-label="Invoice preview">
+          <div class="preview-toolbar">
+            <div><p class="eyebrow" id="previewEyebrow">LIVE PREVIEW</p><h2 id="previewTitle">Invoice document</h2></div>
+            <div class="template-thumbnails" id="templateThumbnails" aria-label="Invoice templates"></div>
+          </div>
+          <article class="invoice-paper template-classic" id="invoicePaper">
+            <div class="invoice-top">
+              <div class="invoice-brand"><img id="previewLogo" class="preview-logo" alt="Company logo"><div><strong class="invoice-wordmark" id="previewDocumentTitle">INVOICE</strong><p class="document-kicker" id="previewDocumentKicker">PAYMENT REQUEST</p></div></div>
+              <div class="invoice-meta"><p class="meta-label" id="previewInvoiceNumberLabel">INVOICE NUMBER</p><strong id="previewInvoiceNumber">INV-2026-001</strong><p class="meta-label meta-spaced" id="previewIssueDateLabel">ISSUE DATE</p><strong id="previewIssueDate">—</strong><p class="meta-label meta-spaced" id="previewDueDateLabel">DUE DATE</p><strong id="previewDueDate">—</strong></div>
+            </div>
+            <div class="invoice-status-wrap"><span class="status-badge status-draft" id="previewStatus">Draft</span></div>
+            <div class="invoice-parties">
+              <div><p class="meta-label" id="previewFromLabel">FROM</p><h3 id="previewBusinessName"></h3><p id="previewBusinessAddress"></p><p id="previewBusinessContact"></p><p id="previewBusinessWebsite"></p><p id="previewBusinessTax"></p></div>
+              <div><p class="meta-label" id="previewBillToLabel">BILL TO</p><h3 id="previewClientName"></h3><p id="previewClientAddress"></p><p id="previewClientContact"></p></div>
+            </div>
+            <div class="invoice-extra-meta"><p id="previewPurchaseOrder"></p></div>
+            <div class="table-wrap"><table class="invoice-table"><thead><tr><th id="descriptionHeader">DESCRIPTION</th><th id="quantityHeader">QTY</th><th id="unitPriceHeader">UNIT PRICE</th><th id="discountHeader">DISCOUNT</th><th class="align-right" id="amountHeader">AMOUNT</th></tr></thead><tbody id="previewItems"></tbody></table></div>
+            <div class="totals-wrap"><div class="totals"><div><span id="subtotalLabel">Subtotal</span><strong id="previewSubtotal">Rp0</strong></div><div><span id="discountTotalLabel">Discount</span><strong id="previewDiscount">− Rp0</strong></div><div><span id="taxTotalLabel">Tax</span><strong id="previewTax">Rp0</strong></div><div><span id="shippingLabelPreview">Shipping</span><strong id="previewShipping">Rp0</strong></div><div class="grand-total"><span id="grandTotalLabel">Total due</span><strong id="previewTotal">Rp0</strong></div></div></div>
+            <div class="invoice-notes"><p class="meta-label" id="notesPreviewLabel">NOTES & PAYMENT INSTRUCTIONS</p><p id="previewNotes">Please make payment by the due date. Thank you for your business.</p><p id="previewPaymentDetails"></p><p id="previewTerms"></p></div>
+            <footer class="invoice-footer"><span id="previewFooter"></span><strong id="thankYouText">Thank you for your business.</strong></footer>
+          </article>
+          <p class="preview-disclaimer" id="previewDisclaimer">Invoice data is stored locally in this browser.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOAST NOTIFICATION REGION AND APPLICATION DIALOGS -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <dialog id="profileDialog" aria-labelledby="profileDialogTitle">
+    <form method="dialog" id="profileForm">
+      <div class="dialog-heading"><div><p class="eyebrow" id="profileEyebrow">COMPANY PROFILE</p><h2 id="profileDialogTitle">Default business details</h2></div><button class="dialog-close" type="submit" value="cancel" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+      <div class="field-grid"><label class="field" id="profileNameLabel">Company name<input id="profileName" type="text" maxlength="120"></label><label class="field" id="profileEmailLabel">Email<input id="profileEmail" type="email" maxlength="254"></label><label class="field" id="profilePhoneLabel">Phone<input id="profilePhone" type="tel" maxlength="60"></label><label class="field" id="profileWebsiteLabel">Website<input id="profileWebsite" type="url" maxlength="2048"></label><label class="field field-full" id="profileAddressLabel">Address<textarea id="profileAddress" rows="3" maxlength="1000"></textarea></label></div>
+      <div class="dialog-actions"><button class="button button-outline" type="submit" value="cancel" id="cancelProfileBtn">Cancel</button><button class="button button-primary" id="saveProfileBtn" value="default">Save profile</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
